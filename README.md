@@ -119,4 +119,4 @@ python manage.py test
 ## Auteur
 
 **Noa**, étudiant en BUT Informatique (Littoral Côte d'Opale).
-Recherche d'une alternance développeur. [Profil LinkedIn](www.linkedin.com/in/noa-mormentyn-794099398)
+Recherche d'une alternance développeur. [Profil LinkedIn](https://linkedin.com/in/noa-mormentyn-794099398)
