@@ -1,0 +1,53 @@
+<!-- catalogue/templates/catalogue/liste.html -->
+{% extends "catalogue/base.html" %}
+
+{% block title %}Catalogue{% endblock %}
+
+{% block content %}
+<h1>Catalogue</h1>
+<form method="get" class="mb-4">
+  <div class="input-group">
+    <input type="search" name="q" value="{{ q }}" class="form-control"
+           placeholder="Rechercher un titre ou un auteur...">
+    <button type="submit" class="btn btn-primary">Rechercher</button>
+  </div>
+</form>
+
+<div class="row row-cols-1 row-cols-md-3 g-4">
+  {% if user.is_staff %}
+  <div class="col">
+    <div class="card h-100 shadow-sm">
+      <div class="card-body">
+        <h5 class="card-title">Ajouter un livre</h5>
+        <p class="card-text text-muted">Cliquez sur le bouton ci-dessous pour ajouter un nouveau livre au catalogue.</p>
+      </div>
+      <div class="card-footer bg-white border-0">
+        <a href="{% url 'catalogue:ajouter' %}" class="btn btn-outline-primary btn-sm">Ajouter</a>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+  {% for livre in livres %}
+  <div class="card flex-row h-100 shadow-sm overflow-hidden">
+    <div class="card-body d-flex flex-column">
+      <h5 class="card-title">{{ livre.titre }}</h5>
+      <p class="card-text text-muted">{{ livre.auteur.nom }} · {{ livre.annee }}</p>
+      {% if livre.disponible %}
+        <span class="badge bg-success">Disponible</span>
+      {% else %}
+        <span class="badge bg-secondary">Emprunté</span>
+      {% endif %}
+      <a href="{% url 'catalogue:detail' livre.pk %}"
+        class="btn btn-outline-primary btn-sm mt-auto align-self-start">Voir</a>
+    </div>
+
+    {% if livre.picture %}
+      <img src="{{ livre.picture.url }}" alt="Couverture de {{ livre.titre }}"
+          class="card-img-end" style="width: 120px; object-fit: cover;">
+    {% endif %}
+  </div>
+  {% empty %}
+    <p class="text-muted">Aucun livre trouvé.</p>
+  {% endfor %}
+</div>
+{% endblock %}

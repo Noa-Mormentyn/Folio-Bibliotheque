@@ -1,0 +1,11 @@
+{% extends "catalogue/base.html" %}
+
+{% block title %}{{ livre.titre }}{% endblock %}
+
+{% block content %}
+<h1>{{ livre.titre }}</h1>
+<p>Auteur : {{ livre.auteur.nom }}</p>
+<p>Année : {{ livre.annee }}</p>
+<p>{% if livre.disponible %}Disponible{% else %}Emprunté{% endif %}</p>
+<a href="{% url 'catalogue:liste_livre' %}">Retour au catalogue</a>
+{% endblock %}
