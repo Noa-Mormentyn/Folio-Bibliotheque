@@ -13,6 +13,7 @@
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
   <div class="container">
     <a class="navbar-brand" href="{% url 'tableau_bord:accueil' %}">📚 Folio</a>
+        {% if user.is_staff %}
     <div class="navbar-nav">
       <a class="nav-link" href="{% url 'tableau_bord:statistiques' 'utilisateurs' %}">
         <i class="bi bi-person-fill-gear fs-5 me-1"></i>Utilisateurs
@@ -23,7 +24,11 @@
       <a class="nav-link" href="{% url 'tableau_bord:statistiques' 'auteurs' %}">
         <i class="bi bi-person-lines-fill fs-5 me-1"></i>Auteurs
       </a>
+      <a class="nav-link" href="{% url 'tableau_bord:statistiques' 'emprunts' %}">
+        <i class="bi bi-arrow-left-right fs-5 me-1"></i>Emprunts
+      </a>
     </div>
+    {% endif %}
     <div class="navbar-nav ms-auto">
     {% if user.is_authenticated %}
       <span class="nav-link text-light">Bonjour {{ user.username }}</span>

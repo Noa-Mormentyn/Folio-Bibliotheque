@@ -6,7 +6,11 @@
     <h1 class="fw-bold mb-1">{{ titre }}</h1>
     <a href="{% url lien_liste %}" class="small">Voir la liste</a>
   </div>
-  <form method="get" class="d-flex gap-2">
+  <form method="get" class="d-flex flex-wrap gap-2">
+    {% if emprunts is not None %}
+    <input type="search" name="q" value="{{ q }}" class="form-control"
+           placeholder="Rechercher un membre ou un livre" style="width: 260px;">
+    {% endif %}
     <input type="number" name="annee" value="{{ annee }}" class="form-control" style="width: 110px;">
     <button type="submit" class="btn btn-primary">Afficher</button>
   </form>
@@ -30,7 +34,7 @@
   {% endfor %}
 </div>
 
-<div class="row row-cols-1 row-cols-lg-2 g-4">
+<div class="row row-cols-1 row-cols-lg-2 g-4 mb-4">
   {% for graph in graphiques %}
   <div class="col">
     <div class="card border-0 shadow-sm h-100">
@@ -41,6 +45,47 @@
   </div>
   {% endfor %}
 </div>
+
+{% if emprunts is not None %}
+<div class="card border-0 shadow-sm">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th class="ps-4">Membre</th>
+          <th>Livre</th>
+          <th>Emprunté le</th>
+          <th>Retour</th>
+          <th class="pe-4">Statut</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for emprunt in emprunts %}
+        <tr>
+          <td class="ps-4 fw-semibold">{{ emprunt.utilisateur.username }}</td>
+          <td>{{ emprunt.livre.titre }}</td>
+          <td class="text-muted">{{ emprunt.date_emprunt|date:"d M Y" }}</td>
+          <td class="text-muted">{{ emprunt.date_retour|date:"d M Y"|default:"—" }}</td>
+          <td class="pe-4">
+            {% if emprunt.est_en_retard %}
+              <span class="badge rounded-pill bg-danger-subtle text-danger-emphasis">En retard</span>
+            {% elif emprunt.date_retour %}
+              <span class="badge rounded-pill bg-secondary-subtle text-secondary-emphasis">Rendu</span>
+            {% else %}
+              <span class="badge rounded-pill bg-success-subtle text-success-emphasis">En cours</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="5" class="text-center text-muted py-5">Aucun emprunt trouvé.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
 
 {{ graphiques|json_script:"graphiques" }}
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
