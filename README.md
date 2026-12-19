@@ -109,8 +109,8 @@ python manage.py test
 
 ## Roadmap
 
-- [ ] Tableau de bord avec statistiques des emprunts et des inscriptions
-- [ ] Modèle `Emprunt`, emprunt et retour d'un livre, liste des retards
+- [X] Tableau de bord avec statistiques des emprunts et des inscriptions
+- [X] Modèle `Emprunt`, emprunt et retour d'un livre, liste des retards
 - [ ] Import de livres depuis un fichier JSON, avec validation et transaction
 - [ ] Couverture de tests des vues principales
 - [ ] Exposition d'une API REST avec Django REST Framework
