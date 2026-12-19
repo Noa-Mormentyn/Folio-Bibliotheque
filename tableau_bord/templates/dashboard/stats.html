@@ -1,0 +1,19 @@
+{% extends "dashboard/base.html" %}
+
+{% block content %}
+<h1>{{ donnees.titre }} en {{ annee }}</h1>
+<canvas id="graphique"></canvas>
+
+{{ donnees|json_script:"donnees" }}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+  const donnees = JSON.parse(document.getElementById("donnees").textContent);
+  new Chart(document.getElementById("graphique"), {
+    type: "bar",
+    data: {
+      labels: donnees.labels,
+      datasets: [{ label: donnees.titre, data: donnees.valeurs }],
+    },
+  });
+</script>
+{% endblock %}

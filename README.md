@@ -62,7 +62,7 @@ Prérequis : Python 3.12 ou plus récent, et Git.
 
 ```bash
 # 1. Cloner le projet
-git clone https://github.com/TON_PSEUDO/folio.git
+git clone https://github.com//folio.git
 cd folio
 
 # 2. Créer et activer l'environnement virtuel

@@ -16,6 +16,9 @@
     <div class="navbar-nav ms-auto">
     {% if user.is_authenticated %}
       <span class="nav-link text-light">Bonjour {{ user.username }}</span>
+      {% if user.is_staff %}
+      <a class="nav-link" href="{% url 'tableau_bord:accueil' %}">Dashboard</a>
+      {% endif %}
       <form method="post" action="{% url 'logout' %}" class="d-inline">
         {% csrf_token %}
         <button type="submit" class="btn btn-link nav-link">Déconnexion</button>
