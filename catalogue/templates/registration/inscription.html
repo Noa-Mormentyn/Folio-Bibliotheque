@@ -1,0 +1,9 @@
+{% extends "catalogue/base.html" %}
+{% block content %}
+<h1>Créer un compte</h1>
+<form method="post" class="card card-body" style="max-width: 400px;">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit" class="btn btn-primary">Créer mon compte</button>
+</form>
+{% endblock %}
