@@ -1,6 +1,7 @@
 # catalogue/models.py
 from django.db import models
 from simple_history.models import HistoricalRecords
+from django.contrib.auth.models import User
 
 class Auteur(models.Model):
     nom = models.CharField(max_length=100,blank = False, null = False)
@@ -41,3 +42,9 @@ class Livre(models.Model):
 
     def __str__(self):
         return self.titre
+
+class Reservation(models.Model):
+    user = models.ForeignKey(User,on_delete=models.CASCADE,related_name="reservation")
+    livre = models.ForeignKey(Livre,on_delete=models.CASCADE,related_name="livre")
+    created_at = models.DateTimeField(auto_now_add=True)
+    historique = HistoricalRecords()
