@@ -6,9 +6,8 @@ app_name = "tableau_bord"
 
 urlpatterns = [
     path("", views.accueil, name="accueil"),
+    path("ajouter-emprunt/", views.creer_emprunt, name="ajouter_emprunt"),
     path("livres-disponibles/", catalogue_views.liste_disponible, name="livres_disponibles"),
     path("auteurs/", catalogue_views.liste_auteur, name="auteurs"),
-    path("stats/livres/", views.stats_livres, name="stats_livres"),
-    path("stats/auteurs/", views.stats_auteurs, name="stats_auteurs"),
-    path("stats/inscrits/", views.stats_inscrits, name="stats_inscrits"),
+    path("statistiques/<str:section>/", views.statistiques, name="statistiques"),
 ]

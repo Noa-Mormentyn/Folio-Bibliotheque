@@ -12,13 +12,23 @@
   
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
   <div class="container">
-    <a class="navbar-brand" href="{% url 'catalogue:liste_livre' %}">📚 Folio</a>
-    <a class="navbar-brand" href="{% url 'tableau_bord:accueil' %}">📚 Utilisateurs</a>
-    <a class="navbar-brand" href="{% url 'tableau_bord:accueil' %}">📚 Livres</a>
-    <a class="navbar-brand" href="{% url 'tableau_bord:accueil' %}">📚 Auteurs</a>
+    <a class="navbar-brand" href="{% url 'tableau_bord:accueil' %}">📚 Folio</a>
+    <div class="navbar-nav">
+      <a class="nav-link" href="{% url 'tableau_bord:statistiques' 'utilisateurs' %}">
+        <i class="bi bi-person-fill-gear fs-5 me-1"></i>Utilisateurs
+      </a>
+      <a class="nav-link" href="{% url 'tableau_bord:statistiques' 'livres' %}">
+        <i class="bi bi-bookshelf fs-5 me-1"></i>Livres
+      </a>
+      <a class="nav-link" href="{% url 'tableau_bord:statistiques' 'auteurs' %}">
+        <i class="bi bi-person-lines-fill fs-5 me-1"></i>Auteurs
+      </a>
+    </div>
     <div class="navbar-nav ms-auto">
     {% if user.is_authenticated %}
       <span class="nav-link text-light">Bonjour {{ user.username }}</span>
+      <a class="nav-link" href="{% url 'catalogue:liste_livre' %}">Bibliothèque
+      </a>
       <form method="post" action="{% url 'logout' %}" class="d-inline">
         {% csrf_token %}
         <button type="submit" class="btn btn-link nav-link">Déconnexion</button>

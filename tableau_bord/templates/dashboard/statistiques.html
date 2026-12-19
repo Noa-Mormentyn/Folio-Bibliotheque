@@ -1,0 +1,76 @@
+{% extends "dashboard/base.html" %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <div>
+    <h1 class="fw-bold mb-1">{{ titre }}</h1>
+    <a href="{% url lien_liste %}" class="small">Voir la liste</a>
+  </div>
+  <form method="get" class="d-flex gap-2">
+    <input type="number" name="annee" value="{{ annee }}" class="form-control" style="width: 110px;">
+    <button type="submit" class="btn btn-primary">Afficher</button>
+  </form>
+</div>
+
+<div class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-4 mb-4">
+  {% for carte in cartes %}
+  <div class="col">
+    <div class="card stat-card h-100 border-0 shadow-sm">
+      <div class="card-body d-flex justify-content-between align-items-start">
+        <div>
+          <p class="text-muted mb-1">{{ carte.libelle }}</p>
+          <h2 class="display-6 fw-bold mb-0">{{ carte.valeur }}</h2>
+        </div>
+        <span class="icone-carte bg-{{ carte.couleur }}-subtle text-{{ carte.couleur }}">
+          <i class="bi {{ carte.icone }} fs-4"></i>
+        </span>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="row row-cols-1 row-cols-lg-2 g-4">
+  {% for graph in graphiques %}
+  <div class="col">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body">
+        <canvas id="{{ graph.id }}"></canvas>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+{{ graphiques|json_script:"graphiques" }}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+  const graphiques = JSON.parse(document.getElementById("graphiques").textContent);
+
+  graphiques.forEach((g) => {
+    new Chart(document.getElementById(g.id), {
+      type: g.type,
+      data: {
+        labels: g.labels,
+        datasets: [{ label: g.titre, data: g.valeurs }],
+      },
+      options: {
+        indexAxis: g.horizontal ? "y" : "x",
+        plugins: {
+          title: { display: true, text: g.titre },
+          legend: { display: g.type === "doughnut" },
+        },
+      },
+    });
+  });
+</script>
+
+<style>
+  .stat-card { border-radius: 1rem; }
+  .icone-carte {
+    width: 56px; height: 56px; border-radius: 1rem;
+    display: inline-flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+</style>
+{% endblock %}

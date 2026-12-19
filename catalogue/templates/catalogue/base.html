@@ -11,7 +11,7 @@
   
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
   <div class="container">
-    <a class="navbar-brand" href="{% url 'catalogue:liste_livre' %}">📚 Bibliothèque</a>
+    <a class="navbar-brand" href="{% url 'catalogue:liste_livre' %}">📚 Folio</a>
     <a class="navbar-brand" href="{% url 'catalogue:liste_auteur' %}">Auteurs</a>
     <div class="navbar-nav ms-auto">
     {% if user.is_authenticated %}
