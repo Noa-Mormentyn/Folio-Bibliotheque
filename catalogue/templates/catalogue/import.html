@@ -1,0 +1,43 @@
+{% extends "catalogue/base.html" %}
+
+{% block title %}Importer des livres{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-4">Importer des livres (JSON)</h1>
+
+<div class="card shadow-sm mb-4" style="max-width: 640px;">
+  <div class="card-body">
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit" class="btn btn-primary">Importer</button>
+      <a href="{% url 'catalogue:liste_livre' %}" class="btn btn-outline-secondary">Retour</a>
+    </form>
+  </div>
+</div>
+
+{% if erreur %}
+  <div class="alert alert-danger" style="max-width: 640px;">{{ erreur }}</div>
+{% endif %}
+
+{% if bilan %}
+  <div class="card shadow-sm" style="max-width: 640px;">
+    <div class="card-body">
+      <h2 class="h5">Bilan</h2>
+      <ul class="list-unstyled mb-3">
+        <li>Entrées dans le fichier : <strong>{{ bilan.livre }}</strong></li>
+        <li>Livres importés : <strong class="text-success">{{ bilan.succes }}</strong></li>
+        <li>Lignes en erreur : <strong class="text-danger">{{ lignes_erreur|length }}</strong></li>
+      </ul>
+      {% if lignes_erreur %}
+        <p class="mb-1">Lignes à corriger :</p>
+        <ul>
+          {% for numero in lignes_erreur %}
+            <li>Ligne {{ numero }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    </div>
+  </div>
+{% endif %}
+{% endblock %}
