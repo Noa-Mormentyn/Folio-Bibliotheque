@@ -100,3 +100,8 @@ def resume_wikipedia(titre):
     resultat["pseudonyme"] = [v for v in valeurs(claims, "P742") if isinstance(v, str)]
     resultat["nationalite"] = noms_pays(ids_pays(claims))
     return resultat
+
+
+if __name__ == "__main__":
+    print(resume_wikipedia("Victor Hugo"))
+    print(resume_wikipedia("Xyzabc qui n'existe pas"))

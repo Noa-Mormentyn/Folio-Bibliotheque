@@ -1,10 +1,40 @@
-from .form import LivreForm,AuteurForm
+from .form import LivreForm
 from .models import Auteur
 from .wikipedia import resume_wikipedia
 from django.db.models import Q
 from django.db import transaction
 from json import load
 
+from datetime import date
+from .wikipedia import resume_wikipedia
+
+
+def date_depuis_wikidata(texte):
+    """'1802-02-26' -> date. Une année seule ('1802') n'est pas une date complète."""
+    if not texte:
+        return None
+    try:
+        d = date.fromisoformat(texte)
+        print("d =", repr(d), "| type =", type(d))
+        return d.year
+    except ValueError:
+        return None
+
+
+def creer_auteur_depuis_wikipedia(nom, prenom, donnees):
+    """Crée un Auteur à partir du dictionnaire renvoyé par resume_wikipedia."""
+    nationalites = donnees.get("nationalite") or []
+    pseudonymes = donnees.get("pseudonyme") or []
+    return Auteur.objects.create(
+        nom=nom,
+        prenom=prenom,
+        biographie=(donnees.get("resume") or "")[:1000],
+        date_naissance=date_depuis_wikidata(donnees.get("date_naissance")),
+        date_mort=date_depuis_wikidata(donnees.get("date_mort")),
+        nationalite=nationalites[0][:60] if nationalites else "",
+        pseudonyme=pseudonymes[0][:100] if pseudonymes else "",
+        site_web=donnees.get("url") or "",
+    )
 
 @transaction.atomic
 def import_livre(fichier):
@@ -19,23 +49,29 @@ def import_livre(fichier):
                     continue
 
                 auteur = resultat[i].get("auteur")
-                if isinstance(auteur, str):                          # nom prenom -> on cherche l'id
+                if isinstance(auteur, str):
                     morceaux = auteur.strip().split(" ", 1)
                     if len(morceaux) != 2:
                         bilan["erreur"].append(i)
                         continue
+
                     nom, prenom = morceaux
                     trouves = Auteur.objects.filter(Q(nom__iexact=nom), Q(prenom__iexact=prenom))
-                    if trouves.count() == 1:                         # Si un auteur alors celui là
+
+                    if trouves.count() == 1:
                         resultat[i]["auteur"] = trouves.first().pk
 
-                    elif trouves.count() == 0:                       # Si aucun auteur alors recherche wikipedia
-                        data = resume_wikipedia(auteur)
+                    elif trouves.count() == 0:
+                        donnees = resume_wikipedia(f"{prenom} {nom}")
+                        if donnees is None or donnees.get("type") == "disambiguation":
+                            bilan["erreur"].append(i)
+                            continue
+                        auteur_cree = creer_auteur_depuis_wikipedia(nom, prenom, donnees)
+                        resultat[i]["auteur"] = auteur_cree.pk
 
-
+                    else:
                         bilan["erreur"].append(i)
                         continue
-                    
 
                 form = LivreForm(resultat[i])
                 if form.is_valid():

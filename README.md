@@ -1,6 +1,6 @@
 # Folio : gestion de bibliothèque
 
-Application web de gestion de bibliothèque, développée avec Django. Elle permet de consulter et rechercher un catalogue de livres et d'auteurs, de gérer les ajouts selon les droits de chaque utilisateur, et de suivre l'historique des modifications.
+Application web de gestion de bibliothèque, développée avec Django. Elle permet de consulter et rechercher un catalogue de livres et d'auteurs, d'importer des livres en masse depuis un fichier JSON, de gérer les emprunts, et de suivre l'activité à travers un tableau de bord.
 
 > Projet personnel réalisé pour apprendre Django dans le cadre de ma formation en BUT Informatique, et pour préparer une recherche d'alternance.
 
@@ -15,25 +15,39 @@ Application web de gestion de bibliothèque, développée avec Django. Elle perm
 **Gestion**
 - Ajout de livres et d'auteurs avec formulaires Django (validation côté serveur)
 - Téléversement de couvertures et de photos d'auteurs
-- Restriction de l'ajout aux utilisateurs ayant la permission correspondante
+- Import de livres en masse depuis un fichier JSON, avec bilan ligne par ligne
+- Restriction des actions selon les permissions de chaque utilisateur
 - Historique des modifications des livres, auteurs et genres (via `django-simple-history`)
+
+**Emprunts**
+- Enregistrement d'un emprunt, qui rend le livre indisponible
+- Règle de retard : un emprunt est en retard après 14 jours sans retour
+- Statut de chaque emprunt : en cours, à échéance, en retard, rendu
+
+**Tableau de bord (membres du personnel)**
+- Cartes de statistiques : membres, livres, emprunts
+- Liste des membres avec recherche par nom ou email
+- Statistiques par section (livres, auteurs, utilisateurs, emprunts) avec graphiques Chart.js
+- Liste des emprunts avec recherche, et mise en évidence des retards
 
 **Comptes**
 - Inscription, connexion et déconnexion
 - Affichage conditionnel des actions selon les droits de l'utilisateur
 
 **En cours**
-- Tableau de bord d'administration (statistiques, inscriptions, emprunts)
-- Gestion des emprunts et des retours
-- Import de livres depuis un fichier JSON
+- Retour d'un livre (remise en disponibilité)
+- Complément automatique des fiches auteurs depuis Wikipédia et Wikidata (date de naissance et de décès, nationalité, pseudonyme)
 
 ## Technologies
 
 - **Python 3.12** et **Django 6.1**
-- **Bootstrap 5** pour l'interface
+- **Bootstrap 5** et **Bootstrap Icons** pour l'interface
+- **Chart.js** pour les graphiques
 - **SQLite** en développement (la configuration est prête pour PostgreSQL)
 - **Pillow** pour la gestion des images
 - **django-simple-history** pour la traçabilité
+- **python-dotenv** pour les variables d'environnement
+- **requests** pour les appels aux API Wikipédia et Wikidata
 
 ## Architecture
 
@@ -42,19 +56,25 @@ Le projet suit la structure de Django, avec deux applications :
 ```
 Folio/
 ├── biblio/              # configuration du projet (settings, urls racine)
-├── catalogue/           # livres, auteurs, genres, recherche, comptes
+├── catalogue/           # livres, auteurs, genres, recherche, import, comptes
 │   ├── models.py
 │   ├── form.py
 │   ├── views.py
+│   ├── services.py      # import de livres depuis un fichier JSON
+│   ├── wikipedia.py     # appels aux API Wikipédia et Wikidata
 │   ├── urls.py
 │   └── templates/catalogue/
-└── tableau_bord/        # tableau de bord d'administration
+└── tableau_bord/        # emprunts, statistiques et tableau de bord
+    ├── models.py        # modèle Emprunt et ses requêtes
+    ├── form.py
     ├── views.py
     ├── urls.py
     └── templates/dashboard/
 ```
 
-Les vues restent fines : elles reçoivent la requête, appellent les modèles ou les formulaires, puis renvoient une réponse. Les requêtes de recherche et de filtrage sont isolées dans la vue, et les templates ne contiennent que de l'affichage.
+Les vues restent fines : elles reçoivent la requête, appellent les formulaires ou les services, puis renvoient une réponse. La logique métier (import, appels externes, règles de retard) est isolée dans des fichiers dédiés, et les templates ne contiennent que de l'affichage.
+
+Les règles de retard sont écrites dans un QuerySet personnalisé (`Emprunt.objects.en_retard()`), ce qui les rend réutilisables dans les vues et les statistiques.
 
 ## Installation
 
@@ -62,7 +82,7 @@ Prérequis : Python 3.12 ou plus récent, et Git.
 
 ```bash
 # 1. Cloner le projet
-git clone https://github.com//folio.git
+git clone https://github.com/TON_PSEUDO/folio.git
 cd folio
 
 # 2. Créer et activer l'environnement virtuel
@@ -73,17 +93,27 @@ venv\Scripts\activate             # Windows (PowerShell : .\venv\Scripts\Activat
 # 3. Installer les dépendances
 pip install -r requirements.txt
 
-# 4. Appliquer les migrations
+# 4. Configurer l'environnement
+cp .env.example .env              # Windows : copy .env.example .env
+# Puis renseigner DJANGO_SECRET_KEY dans le fichier .env
+
+# 5. Appliquer les migrations
 python manage.py migrate
 
-# 5. Créer un compte administrateur (facultatif, pour accéder à /admin/)
+# 6. Créer un compte administrateur
 python manage.py createsuperuser
 
-# 6. Lancer le serveur
+# 7. Lancer le serveur
 python manage.py runserver
 ```
 
 Ouvre ensuite `http://127.0.0.1:8000/` dans ton navigateur.
+
+Pour générer une clé secrète :
+
+```bash
+python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
+```
 
 ## Utilisation
 
@@ -93,13 +123,32 @@ Ouvre ensuite `http://127.0.0.1:8000/` dans ton navigateur.
 | Fiche d'un livre | `/livre/<id>/` | Tous |
 | Liste des auteurs | `/liste_auteur` | Tous |
 | Fiche d'un auteur | `/auteur/<id>/` | Tous |
-| Ajouter un livre | `/ajouter/` | Utilisateurs avec la permission `add_livre` |
-| Ajouter un auteur | `/auteur/ajouter/` | Utilisateurs avec la permission `add_auteur` |
+| Ajouter un livre | `/ajouter/` | Permission `add_livre` |
+| Importer des livres (JSON) | `/importer/` | Permission `add_livre` |
+| Ajouter un auteur | `/auteur/ajouter/` | Permission `add_auteur` |
 | Inscription | `/inscription/` | Tous |
 | Connexion | `/login/` | Tous |
+| Tableau de bord | `/dashboard/` | Permission `view_user` |
+| Statistiques | `/dashboard/statistiques/<section>/` | Permission `view_user` |
+| Nouvel emprunt | `/dashboard/ajouter-emprunt/` | Permission `add_emprunt` |
 | Administration | `/admin/` | Superutilisateurs |
 
 Pour donner une permission à un utilisateur, passe par l'administration, dans la fiche de l'utilisateur, section « Permissions utilisateur ».
+
+### Format du fichier d'import
+
+Le fichier doit contenir une liste d'objets JSON. Chaque livre a les champs suivants :
+
+```json
+[
+  {"titre": "Les Misérables", "auteur": "Hugo Victor", "annee": 1862, "genre": [4]},
+  {"titre": "Berserk-T1", "auteur": "Miura Kentaro", "annee": 1990, "genre": [1]}
+]
+```
+
+- `auteur` : « Nom Prénom » (le nom en premier). Si l'auteur n'existe pas, l'application tente de le créer à partir de Wikipédia.
+- `genre` : liste des identifiants de genres existants.
+- Une ligne en erreur est signalée dans le bilan, les autres sont importées.
 
 ## Tests
 
@@ -109,14 +158,20 @@ python manage.py test
 
 ## Roadmap
 
-- [X] Tableau de bord avec statistiques des emprunts et des inscriptions
-- [X] Modèle `Emprunt`, emprunt et retour d'un livre, liste des retards
-- [ ] Import de livres depuis un fichier JSON, avec validation et transaction
-- [ ] Couverture de tests des vues principales
+- [x] Catalogue, recherche et fiches
+- [x] Comptes, inscription et permissions
+- [x] Tableau de bord avec statistiques et graphiques
+- [x] Gestion des emprunts et des retards
+- [x] Import de livres depuis un fichier JSON
+- [ ] Retour d'un livre
+- [ ] Champs `wikidata_id` et `url_wikipedia` sur les auteurs
+- [ ] Complément des fiches auteurs depuis Wikipédia et Wikidata
+- [ ] Tests automatisés des permissions, des emprunts et de l'import
 - [ ] Exposition d'une API REST avec Django REST Framework
 - [ ] Conteneurisation avec Docker
+- [ ] Déploiement en ligne
 
 ## Auteur
 
 **Noa**, étudiant en BUT Informatique (Littoral Côte d'Opale).
-Recherche d'une alternance développeur. [Profil LinkedIn](https://linkedin.com/in/noa-mormentyn-794099398)
+Recherche d'une alternance développeur. [Profil LinkedIn](https://linkedin.com/in/TON_PROFIL)
