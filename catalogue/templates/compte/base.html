@@ -1,0 +1,39 @@
+{% extends "catalogue/base.html" %}
+
+{% block title %}Mon compte{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+
+  <aside class="col-12 col-lg-3">
+    <div class="card shadow-sm border-0">
+      <div class="card-body p-2">
+        <p class="text-muted small text-uppercase px-3 pt-2 mb-2">Mon compte</p>
+        <nav class="nav flex-column">
+          {% for section in sections %}
+            {% if section.nom == section_active %}
+              <a href="{% url section.url %}" class="nav-link active rounded d-flex align-items-center gap-2" aria-current="page">
+                <i class="bi {{ section.icone }}"></i>{{ section.libelle }}
+              </a>
+            {% else %}
+              <a href="{% url section.url %}" class="nav-link text-body rounded d-flex align-items-center gap-2">
+                <i class="bi {{ section.icone }}"></i>{{ section.libelle }}
+              </a>
+            {% endif %}
+          {% endfor %}
+        </nav>
+      </div>
+    </div>
+  </aside>
+
+  <section class="col-12 col-lg-9">
+    <div class="card shadow-sm border-0">
+      <div class="card-body p-4">
+        <h1 class="h4 mb-4">{{ titre_section }}</h1>
+        {% block contenu_compte %}{% endblock %}
+      </div>
+    </div>
+  </section>
+
+</div>
+{% endblock %}

@@ -4,8 +4,11 @@
 
 {% block content %}
 <h1>{{ auteur.nom }}</h1>
+<div>
 <p>Auteur : {{ auteur.nom }} . {{ auteur.prenom }}</p>
 <p>biographie : {{ auteur.biographie }}</p>
+<a href="{{ auteur.site_web }}" target="_blank" >Lien de la page wikipédia </a>
+</div>
 <div class="row row-cols-1 row-cols-md-3 g-4">
 {% for livre in livres %}
   <div class="card flex-row h-100 shadow-sm overflow-hidden">

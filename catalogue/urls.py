@@ -5,6 +5,11 @@ app_name = "catalogue"
 
 urlpatterns = [
     path("inscription/", views.inscription, name="inscription"),
+    path("compte/", views.compte_profil, name="compte"),
+    path("compte/profil/", views.compte_profil, name="compte_profil"),
+    path("compte/emprunts/", views.compte_emprunts, name="compte_emprunts"),
+    path("compte/reservations/", views.compte_reservations, name="compte_reservations"),
+    path("compte/securite/", views.compte_securite, name="compte_securite"),
 
     path("", views.liste_livres, name="liste_livre"),
     path("livre/<int:pk>/", views.detail_livre, name="detail"),

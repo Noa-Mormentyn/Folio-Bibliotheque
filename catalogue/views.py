@@ -2,12 +2,13 @@
 import io
 
 from django.contrib.auth import login
-from django.contrib.auth.decorators import permission_required
+from django.contrib.auth.decorators import permission_required,login_required
 from django.contrib.auth.forms import UserCreationForm
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
 
 from catalogue.models import Auteur, Livre
+from tableau_bord.models import Emprunt
 from .form import AuteurForm, ImportLivresForm, LivreForm
 from .services import import_livre
 
@@ -17,6 +18,7 @@ TRIS_AUTEURS = {
     "livres": ["-nb_livres"],
 }
 
+# ========== GESTION DU USER =============
 
 def inscription(request):
     if request.method == "POST":
@@ -29,6 +31,46 @@ def inscription(request):
         form = UserCreationForm()
     return render(request, "registration/inscription.html", {"form": form})
 
+def menu_compte(section_active):
+    return {
+        "sections": [
+            {"nom": "profil", "libelle": "Profil", "icone": "bi-person", "url": "catalogue:compte_profil"},
+            {"nom": "emprunts", "libelle": "Mes emprunts", "icone": "bi-bookmark", "url": "catalogue:compte_emprunts"},
+            {"nom": "réservation", "libelle": "Mes réservations", "icone": "bi-bookmark", "url": "catalogue:compte_reservations"},
+            {"nom": "securite", "libelle": "Sécurité", "icone": "bi-shield-lock", "url": "catalogue:compte_securite"},
+        ],
+        "section_active": section_active,
+    }
+
+@login_required
+def compte_emprunts(request):
+    contexte = menu_compte("emprunts")
+    contexte.update({
+        "titre_section": "Mes emprunts",
+        "emprunts": Emprunt.objects.filter(utilisateur=request.user).select_related("livre"),
+    })
+    return render(request, "compte/emprunts.html", contexte)
+
+@login_required
+def compte_profil(request):
+    contexte = menu_compte("profil")
+    contexte["titre_section"] = "Mon profil"
+    return render(request, "compte/profil.html", contexte)
+
+@login_required
+def compte_reservations(request):
+    contexte = menu_compte("reservation")
+    contexte["titre_section"] = "Mes réservations"
+    return render(request, "compte/reservations.html", contexte)
+
+
+@login_required
+def compte_securite(request):
+    contexte = menu_compte("securite")
+    contexte["titre_section"] = "Sécurité"
+    return render(request, "compte/securite.html", contexte)
+
+# ============= GESTION DES LIVRES ===============
 
 @permission_required("catalogue.add_livre", raise_exception=True)
 def creer_livre(request):
@@ -91,6 +133,7 @@ def liste_disponible(request):
     livres = Livre.objects.select_related("auteur").filter(disponible=True)
     return render(request, "catalogue/liste_livre.html", {"livres": livres})
 
+# ================ GESTION DES AUTEURS ===================
 
 @permission_required("catalogue.add_livre", raise_exception=True)
 def creer_auteur(request):
