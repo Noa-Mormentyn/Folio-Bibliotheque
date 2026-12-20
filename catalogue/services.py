@@ -1,5 +1,6 @@
-from .form import LivreForm
+from .form import LivreForm,AuteurForm
 from .models import Auteur
+from .wikipedia import resume_wikipedia
 from django.db.models import Q
 from django.db import transaction
 from json import load
@@ -9,8 +10,7 @@ from json import load
 def import_livre(fichier):
     """Lit un JSON de livres, valide chaque entrée et renvoie un bilan."""
     try:
-        with open(fichier, "r", encoding="utf-8") as fic:           # ouverture du fichier
-            resultat = load(fic)
+        resultat = load(fichier)
         if resultat and type(resultat) == list:                      # non vide + c'est une liste
             bilan = {"livre": len(resultat), "succes": 0, "erreur": []}  # total / succes / erreur
             for i in range(len(resultat)):
@@ -26,10 +26,16 @@ def import_livre(fichier):
                         continue
                     nom, prenom = morceaux
                     trouves = Auteur.objects.filter(Q(nom__iexact=nom), Q(prenom__iexact=prenom))
-                    if trouves.count() != 1:                         # aucun ou plusieurs : on ne devine pas
+                    if trouves.count() == 1:                         # Si un auteur alors celui là
+                        resultat[i]["auteur"] = trouves.first().pk
+
+                    elif trouves.count() == 0:                       # Si aucun auteur alors recherche wikipedia
+                        data = resume_wikipedia(auteur)
+
+
                         bilan["erreur"].append(i)
                         continue
-                    resultat[i]["auteur"] = trouves.first().pk
+                    
 
                 form = LivreForm(resultat[i])
                 if form.is_valid():
