@@ -3,6 +3,7 @@ from datetime import timedelta
 from django.conf import settings
 from django.db import models
 from django.utils import timezone
+from django.db import transaction
 
 DUREE_EMPRUNT_JOURS = 14
 ALERTE_JOURS = 4
@@ -38,6 +39,26 @@ class Emprunt(models.Model):
 
     def __str__(self):
         return f"{self.utilisateur.username} - {self.livre.titre}"
+
+    def save(self, *args, **kwargs):
+        with transaction.atomic():
+            super().save(*args, **kwargs)
+            disponible = self.date_retour is not None
+            if self.livre.disponible != disponible:
+                self.livre.disponible = disponible
+                self.livre.save(update_fields=["disponible"])
+
+    def delete(self, *args, **kwargs):
+        livre = self.livre
+        with transaction.atomic():
+            resultat = super().delete(*args, **kwargs)
+            encore_sorti = Emprunt.objects.filter(
+                livre=livre, date_retour__isnull=True
+            ).exists()
+            if not encore_sorti and not livre.disponible:
+                livre.disponible = True
+                livre.save(update_fields=["disponible"])
+        return resultat
 
     @property
     def date_echeance(self):

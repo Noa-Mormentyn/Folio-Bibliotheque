@@ -68,17 +68,13 @@ def creer_emprunt(request):
     if request.method == "POST":
         form = EmpruntForm(request.POST)
         if form.is_valid():
-            with transaction.atomic():
-                emprunt = form.save()
-                livre = emprunt.livre
-                livre.disponible = False
-                livre.save()
+            emprunt = form.save()
+            livre = emprunt.livre
             messages.success(request, f"Emprunt enregistré : {livre.titre}")
             return redirect("tableau_bord:accueil")
     else:
         form = EmpruntForm()
     return render(request, "dashboard/form.html", {"form": form})
-
 
 def _stats_livres(annee, q=""):
     disponibles = Livre.objects.filter(disponible=True).count()
