@@ -7,7 +7,7 @@ from django.contrib.auth.forms import UserCreationForm
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
 
-from catalogue.models import Auteur, Livre,Reservation
+from catalogue.models import Auteur, Livre,Reservation,LienConnexion,SecuriteUtilisateur
 from django.contrib import messages
 from tableau_bord.models import Emprunt
 from .form import AuteurForm, ImportLivresForm, LivreForm
@@ -15,6 +15,7 @@ from .services import import_livre
 
 from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth.forms import PasswordChangeForm
+from django.contrib.auth.views import LoginView
 from .form import ProfilForm
 
 TRIS_AUTEURS = {
@@ -25,6 +26,15 @@ TRIS_AUTEURS = {
 
 # ========== GESTION DU USER =============
 
+class ConnexionView(LoginView):
+    def form_valid(self, form):
+        user = form.get_user()           # mot de passe déjà vérifié
+        if user.securite.a2f_active:     # adapte à ta relation
+            lien = LienConnexion.objects.create(user=user)
+            # envoyer le mail avec le lien (étape 4)
+            return redirect("catalogue:verification_envoyee")
+        return super().form_valid(form)  # connexion normale
+    
 def inscription(request):
     if request.method == "POST":
         form = UserCreationForm(request.POST)
@@ -97,9 +107,28 @@ def compte_reservations(request):
 
 @login_required
 def compte_securite(request):
+    securite, _ = SecuriteUtilisateur.objects.get_or_create(user=request.user)
+
+    if request.method == "POST":
+        activer = request.POST.get("a2f_active") == "on"
+        if activer and not request.user.email:
+            # Sans adresse e-mail, le lien de connexion ne pourrait jamais arriver
+            messages.error(request, "Ajoutez une adresse e-mail dans votre profil avant d'activer l'A2F.")
+        else:
+            securite.a2f_active = activer
+            securite.save()
+            messages.success(request, "Paramètres de sécurité mis à jour.")
+        return redirect("catalogue:compte_securite")
+
     contexte = menu_compte("securite")
-    contexte["titre_section"] = "Sécurité"
+    contexte.update({
+        "titre_section": "Sécurité",
+        "securite": securite,
+    })
     return render(request, "compte/securite.html", contexte)
+
+def verification_envoyee(request):
+    return render(request, "registration/verification_envoyee.html")
 
 # ============= GESTION DES LIVRES ===============
 

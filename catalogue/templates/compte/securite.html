@@ -1,16 +1,35 @@
 {% extends "compte/base.html" %}
 
 {% block contenu_compte %}
-<form method="post" enctype="multipart/form-data">
+<form method="post">
   {% csrf_token %}
 
-  {% if messages %}
-    {% for message in messages %}
-      <div class="alert alert-success">{{ message }}</div>
-    {% endfor %}
+  <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
+    <div>
+      <h2 class="h5 mb-1">Double authentification (A2F)</h2>
+      <p class="text-muted mb-0">
+        Lors de la connexion, un lien de validation est envoyé à votre adresse e-mail.
+        Il est valable 15 minutes et ne peut être utilisé qu'une seule fois.
+      </p>
+    </div>
+    {% if securite.a2f_active %}
+      <span class="badge rounded-pill bg-success-subtle text-success-emphasis">Activée</span>
+    {% else %}
+      <span class="badge rounded-pill bg-secondary-subtle text-secondary-emphasis">Désactivée</span>
+    {% endif %}
+  </div>
+
+  {% if not user.email %}
+    <div class="alert alert-warning">
+      Aucune adresse e-mail n'est renseignée. Ajoutez-la dans « Profil » pour activer l'A2F.
+    </div>
   {% endif %}
 
-  {{ form.as_p }}
+  <div class="form-check form-switch fs-5 mb-4">
+    <input class="form-check-input" type="checkbox" role="switch" id="a2f_active" name="a2f_active"
+           {% if securite.a2f_active %}checked{% endif %}>
+    <label class="form-check-label" for="a2f_active">Activer la double authentification par e-mail</label>
+  </div>
 
   <button type="submit" class="btn btn-primary">Enregistrer</button>
 </form>

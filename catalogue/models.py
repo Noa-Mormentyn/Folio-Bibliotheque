@@ -2,6 +2,9 @@
 from django.db import models
 from simple_history.models import HistoricalRecords
 from django.contrib.auth.models import User
+from django.utils import timezone
+from datetime import timedelta
+import uuid
 
 class Auteur(models.Model):
     nom = models.CharField(max_length=100,blank = False, null = False)
@@ -68,3 +71,13 @@ class Reservation(models.Model):
 class SecuriteUtilisateur(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="securite")
     a2f_active = models.BooleanField(default=False)
+
+class LienConnexion(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="liens_connexion")
+    token = models.UUIDField(default=uuid.uuid4, unique=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    utilise = models.BooleanField(default=False)
+
+    def est_valide(self):
+        expire = self.created_at + timedelta(minutes=15)
+        return not self.utilise and timezone.now() < expire
