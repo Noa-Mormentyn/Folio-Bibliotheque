@@ -7,10 +7,15 @@ from django.contrib.auth.forms import UserCreationForm
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
 
-from catalogue.models import Auteur, Livre
+from catalogue.models import Auteur, Livre,Reservation
+from django.contrib import messages
 from tableau_bord.models import Emprunt
 from .form import AuteurForm, ImportLivresForm, LivreForm
 from .services import import_livre
+
+from django.contrib.auth import update_session_auth_hash
+from django.contrib.auth.forms import PasswordChangeForm
+from .form import ProfilForm
 
 TRIS_AUTEURS = {
     "nom": ["nom", "prenom"],
@@ -53,16 +58,42 @@ def compte_emprunts(request):
 
 @login_required
 def compte_profil(request):
+    utilisateur = request.user
+    form = ProfilForm(instance=utilisateur)
+    form_mdp = PasswordChangeForm(utilisateur)
+
+    if request.method == "POST":
+        action = request.POST.get("action")
+
+        if action == "profil":
+            form = ProfilForm(request.POST, instance=utilisateur)
+            if form.is_valid():
+                form.save()
+                messages.success(request, "Votre profil a été mis à jour.")
+                return redirect("catalogue:compte_profil")
+
+        elif action == "mot_de_passe":
+            form_mdp = PasswordChangeForm(utilisateur, request.POST)
+            if form_mdp.is_valid():
+                form_mdp.save()
+                update_session_auth_hash(request, utilisateur)
+                messages.success(request, "Votre mot de passe a été modifié.")
+                return redirect("catalogue:compte_profil")
+
     contexte = menu_compte("profil")
-    contexte["titre_section"] = "Mon profil"
+    contexte.update({
+        "titre_section": "Mon profil",
+        "form": form,
+        "form_mdp": form_mdp,
+    })
     return render(request, "compte/profil.html", contexte)
 
 @login_required
 def compte_reservations(request):
     contexte = menu_compte("reservation")
     contexte["titre_section"] = "Mes réservations"
+    contexte["reservations"] = Reservation.objects.filter(user=request.user).select_related("livre")
     return render(request, "compte/reservations.html", contexte)
-
 
 @login_required
 def compte_securite(request):
@@ -132,6 +163,14 @@ def liste_livres(request):
 def liste_disponible(request):
     livres = Livre.objects.select_related("auteur").filter(disponible=True)
     return render(request, "catalogue/liste_livre.html", {"livres": livres})
+
+@login_required
+def reserver_livre(request, pk):
+    livre = get_object_or_404(Livre, pk=pk)
+    if request.method == "POST":
+        Reservation.objects.get_or_create(user=request.user, livre=livre)
+        messages.success(request, f"« {livre.titre} » est réservé.")
+    return redirect("catalogue:detail", pk=pk)
 
 # ================ GESTION DES AUTEURS ===================
 

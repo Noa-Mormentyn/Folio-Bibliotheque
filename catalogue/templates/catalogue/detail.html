@@ -7,5 +7,11 @@
 <p>Auteur : {{ livre.auteur.nom }}</p>
 <p>Année : {{ livre.annee }}</p>
 <p>{% if livre.disponible %}Disponible{% else %}Emprunté{% endif %}</p>
+{% if user.is_authenticated %}
+  <form method="post" action="{% url 'catalogue:reserver' livre.pk %}">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-outline-primary">Réserver</button>
+  </form>
+{% endif %}
 <a href="{% url 'catalogue:liste_livre' %}">Retour au catalogue</a>
 {% endblock %}

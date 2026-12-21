@@ -134,3 +134,6 @@ MEDIA_ROOT = BASE_DIR / "media"
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "catalogue:liste_livre"
 LOGOUT_REDIRECT_URL = "catalogue:liste_livre"
+
+EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+DEFAULT_FROM_EMAIL = "Folio <noreply@folio.local>"

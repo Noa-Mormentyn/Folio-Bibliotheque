@@ -1,6 +1,7 @@
 # catalogue/admin.py
 from django.contrib import admin
 from .models import Auteur, Genre, Livre
+from tableau_bord.models import Emprunt
 
 @admin.register(Livre)
 class LivreAdmin(admin.ModelAdmin):
@@ -11,3 +12,5 @@ class LivreAdmin(admin.ModelAdmin):
 admin.site.register(Auteur)
 
 admin.site.register(Genre)
+
+admin.site.register(Emprunt)

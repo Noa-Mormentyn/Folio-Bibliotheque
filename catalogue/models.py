@@ -44,7 +44,27 @@ class Livre(models.Model):
         return self.titre
 
 class Reservation(models.Model):
-    user = models.ForeignKey(User,on_delete=models.CASCADE,related_name="reservation")
-    livre = models.ForeignKey(Livre,on_delete=models.CASCADE,related_name="livre")
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="reservations")
+    livre = models.ForeignKey(Livre, on_delete=models.CASCADE, related_name="reservations")
     created_at = models.DateTimeField(auto_now_add=True)
     historique = HistoricalRecords()
+
+    class Meta:
+        ordering = ["created_at"]
+        constraints = [
+            models.UniqueConstraint(fields=["user", "livre"], name="unique_reservation_user_livre"),
+        ]
+
+    def __str__(self):
+        return f"{self.user.username} - {self.livre.titre}"
+
+    @property
+    def rang(self):
+        """Position dans la file d'attente, calculée à partir de la date de réservation."""
+        return Reservation.objects.filter(
+            livre=self.livre, created_at__lt=self.created_at
+        ).count() + 1
+
+class SecuriteUtilisateur(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="securite")
+    a2f_active = models.BooleanField(default=False)
