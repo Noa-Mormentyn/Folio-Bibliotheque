@@ -12,6 +12,7 @@ urlpatterns = [
     path("compte/profil/", views.compte_profil, name="compte_profil"),
     path("compte/emprunts/", views.compte_emprunts, name="compte_emprunts"),
     path("compte/reservations/", views.compte_reservations, name="compte_reservations"),
+    path("compte/reservations/<int:pk>/supprimer/", views.supprimer_reservation, name="supprimer_reservation"),
     path("compte/securite/", views.compte_securite, name="compte_securite"),
 
     path("", views.liste_livres, name="liste_livre"),

@@ -5,6 +5,7 @@ from datetime import timedelta
 from django.contrib.auth import login
 from django.urls import reverse
 from django.contrib.auth.decorators import permission_required,login_required
+from django.views.decorators.http import require_POST
 from django.contrib.auth.forms import UserCreationForm
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
@@ -139,6 +140,15 @@ def compte_reservations(request):
     contexte["titre_section"] = "Mes réservations"
     contexte["reservations"] = Reservation.objects.filter(user=request.user).select_related("livre")
     return render(request, "compte/reservations.html", contexte)
+
+@login_required
+@require_POST
+def supprimer_reservation(request, pk):
+    reservation = get_object_or_404(Reservation, pk=pk, user=request.user)
+    titre = reservation.livre.titre
+    reservation.delete()
+    messages.success(request, f"La réservation de « {titre} » a été supprimée.")
+    return redirect("catalogue:compte_reservations")
 
 @login_required
 def compte_securite(request):

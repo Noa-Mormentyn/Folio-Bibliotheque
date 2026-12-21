@@ -47,6 +47,7 @@ class Emprunt(models.Model):
             if self.livre.disponible != disponible:
                 self.livre.disponible = disponible
                 self.livre.save(update_fields=["disponible"])
+                                                                            # ajouter un truc en lien avec la liste d'attente
 
     def delete(self, *args, **kwargs):
         livre = self.livre
@@ -58,6 +59,7 @@ class Emprunt(models.Model):
             if not encore_sorti and not livre.disponible:
                 livre.disponible = True
                 livre.save(update_fields=["disponible"])
+                                                                            # ajouter un truc en lien avec la liste d'attente
         return resultat
 
     @property
