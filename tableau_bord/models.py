@@ -4,6 +4,7 @@ from django.conf import settings
 from django.db import models
 from django.utils import timezone
 from django.db import transaction
+from .notification import notifier_premier_reservataire
 
 DUREE_EMPRUNT_JOURS = 14
 ALERTE_JOURS = 4
@@ -47,19 +48,18 @@ class Emprunt(models.Model):
             if self.livre.disponible != disponible:
                 self.livre.disponible = disponible
                 self.livre.save(update_fields=["disponible"])
-                                                                            # ajouter un truc en lien avec la liste d'attente
+                if disponible:
+                    transaction.on_commit(lambda livre=self.livre: notifier_premier_reservataire(livre))
 
     def delete(self, *args, **kwargs):
         livre = self.livre
         with transaction.atomic():
             resultat = super().delete(*args, **kwargs)
-            encore_sorti = Emprunt.objects.filter(
-                livre=livre, date_retour__isnull=True
-            ).exists()
+            encore_sorti = Emprunt.objects.filter(livre=livre, date_retour__isnull=True).exists()
             if not encore_sorti and not livre.disponible:
                 livre.disponible = True
                 livre.save(update_fields=["disponible"])
-                                                                            # ajouter un truc en lien avec la liste d'attente
+                transaction.on_commit(lambda livre=livre: notifier_premier_reservataire(livre))
         return resultat
 
     @property
