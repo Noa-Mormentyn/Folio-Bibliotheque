@@ -1,7 +1,9 @@
 # catalogue/views.py
 import io
+from datetime import timedelta
 
 from django.contrib.auth import login
+from django.urls import reverse
 from django.contrib.auth.decorators import permission_required,login_required
 from django.contrib.auth.forms import UserCreationForm
 from django.db.models import Count, Q
@@ -12,29 +14,62 @@ from django.contrib import messages
 from tableau_bord.models import Emprunt
 from .form import AuteurForm, ImportLivresForm, LivreForm
 from .services import import_livre
+from django.utils import timezone
 
 from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth.views import LoginView
 from .form import ProfilForm
 
+from django.core.mail import send_mail
+
 TRIS_AUTEURS = {
     "nom": ["nom", "prenom"],
     "naissance": ["date_naissance"],
     "livres": ["-nb_livres"],
 }
+DELAI_ENTRE_ENVOIS_SECONDES = 60
 
 # ========== GESTION DU USER =============
 
 class ConnexionView(LoginView):
     def form_valid(self, form):
-        user = form.get_user()           # mot de passe déjà vérifié
-        if user.securite.a2f_active:     # adapte à ta relation
-            lien = LienConnexion.objects.create(user=user)
-            # envoyer le mail avec le lien (étape 4)
+        user = form.get_user()
+
+        if not SecuriteUtilisateur.objects.filter(user=user, a2f_active=True).exists():
+            return super().form_valid(form)
+
+        dernier_lien = LienConnexion.objects.filter(user=user).order_by("-created_at").first()
+        if dernier_lien and timezone.now() < dernier_lien.created_at + timedelta(seconds=DELAI_ENTRE_ENVOIS_SECONDES):
+            messages.warning(self.request, "Un lien vient d'être envoyé. Patientez avant d'en demander un autre.")
             return redirect("catalogue:verification_envoyee")
-        return super().form_valid(form)  # connexion normale
-    
+
+        LienConnexion.objects.filter(user=user, utilise=False).update(utilise=True)
+        lien = LienConnexion.objects.create(user=user)
+        relative_url = reverse("catalogue:valider_lien", kwargs={"token": lien.token})
+        absolute_url = self.request.build_absolute_uri(relative_url)
+
+        send_mail(
+            subject="Votre lien de connexion",
+            message=f"Cliquez sur ce lien pour vous connecter : {absolute_url}",
+            from_email=None,
+            recipient_list=[user.email],
+            fail_silently=False,
+        )
+        return redirect("catalogue:verification_envoyee")
+
+def valider_lien(request, token):
+    lien = LienConnexion.objects.filter(token=token).first()
+    if lien is None or not lien.est_valide():
+        messages.error(request, "Ce lien est invalide ou a expiré.")
+        return redirect("catalogue:login")
+
+    lien.utilise = True
+    lien.save()
+    login(request, lien.user, backend="django.contrib.auth.backends.ModelBackend")
+    messages.success(request, "Vous êtes connecté.")
+    return redirect("catalogue:liste_livre")
+
 def inscription(request):
     if request.method == "POST":
         form = UserCreationForm(request.POST)

@@ -6,6 +6,7 @@ app_name = "catalogue"
 urlpatterns = [
     path("login/", views.ConnexionView.as_view(), name="login"),
     path("verification/", views.verification_envoyee, name="verification_envoyee"),
+    path("valider/<uuid:token>/", views.valider_lien, name="valider_lien"),
     path("inscription/", views.inscription, name="inscription"),
     path("compte/", views.compte_profil, name="compte"),
     path("compte/profil/", views.compte_profil, name="compte_profil"),
