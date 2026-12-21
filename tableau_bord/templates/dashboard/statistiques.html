@@ -57,6 +57,9 @@
           <th>Emprunté le</th>
           <th>Retour</th>
           <th class="pe-4">Statut</th>
+          {% if perms.tableau_bord.change_emprunt %}
+          <th class="pe-4">Actions</th>
+          {% endif %}
         </tr>
       </thead>
       <tbody>
@@ -75,6 +78,18 @@
               <span class="badge rounded-pill bg-success-subtle text-success-emphasis">En cours</span>
             {% endif %}
           </td>
+          {% if perms.tableau_bord.change_emprunt %}
+          <td class="pe-4">
+            <a href="{% url 'admin:tableau_bord_emprunt_change' emprunt.pk %}"
+                 class="btn btn-sm btn-outline-secondary" title="Modifier">
+                <i class="bi bi-pencil"></i>
+              </a>
+            <a href="{% url 'admin:tableau_bord_emprunt_delete' emprunt.pk %}"
+                 class="btn btn-sm btn-outline-danger" title="Supprimer">
+                <i class="bi bi-trash"></i>
+            </a>
+          </td> 
+          {% endif %}
         </tr>
         {% empty %}
         <tr>
