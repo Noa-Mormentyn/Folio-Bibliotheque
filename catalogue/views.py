@@ -92,6 +92,7 @@ def menu_compte(section_active):
     return {
         "sections": [
             {"nom": "profil", "libelle": "Profil", "icone": "bi-person", "url": "catalogue:compte_profil"},
+            {"nom": "preference", "libelle": "Préférence", "icone": "bi-shield-lock", "url": "catalogue:compte_preferences"},
             {"nom": "emprunts", "libelle": "Mes emprunts", "icone": "bi-bookmark", "url": "catalogue:compte_emprunts"},
             {"nom": "réservation", "libelle": "Mes réservations", "icone": "bi-bookmark", "url": "catalogue:compte_reservations"},
             {"nom": "securite", "libelle": "Sécurité", "icone": "bi-shield-lock", "url": "catalogue:compte_securite"},
@@ -177,6 +178,13 @@ def compte_securite(request):
         "securite": securite,
     })
     return render(request, "compte/securite.html", contexte)
+
+@login_required
+def compte_preference(request):
+    contexte = menu_compte("preference")
+    contexte["titre_section"] = "Mes préférence"
+    contexte["preference"] = Reservation.objects.filter(user=request.user).select_related("livre")
+    return render(request, "compte/preference.html", contexte)
 
 def verification_envoyee(request):
     return render(request, "registration/verification_envoyee.html")

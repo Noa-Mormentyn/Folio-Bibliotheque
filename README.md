@@ -190,13 +190,12 @@ python manage.py test
 - [x] Réservations avec file d'attente et notification
 - [x] Authentification à deux facteurs par lien e-mail
 - [x] Page « Mon compte » avec profil et sécurité
-- [ ] Champs `wikidata_id` et `url_wikipedia` sur les auteurs, et bouton de complément depuis Wikipédia
-- [ ] Expiration des réservations non retirées
+- [X] Champs `wikidata_id` et `url_wikipedia` sur les auteurs, et bouton de complément depuis Wikipédia
 - [ ] Scan de code-barres (ISBN) pour le retour
 - [ ] Autres sections du compte (préférences)
-- [ ] Tests automatisés des permissions, des emprunts, de l'import et de l'A2F
+- [X] Tests automatisés des permissions, des emprunts, de l'import et de l'A2F
 - [ ] Exposition d'une API REST avec Django REST Framework
-- [ ] Conteneurisation avec Docker
+- [X] Conteneurisation avec Docker
 - [ ] Déploiement en ligne
 
 ## Auteur
