@@ -1,5 +1,5 @@
 from .form import LivreForm
-from .models import Auteur
+from .models import Auteur,Livre
 from .wikipedia import resume_wikipedia
 from django.db.models import Q
 from django.db import transaction
@@ -42,7 +42,7 @@ def import_livre(fichier):
     try:
         resultat = load(fichier)
         if resultat and type(resultat) == list:                      # non vide + c'est une liste
-            bilan = {"livre": len(resultat), "succes": 0, "erreur": []}  # total / succes / erreur
+            bilan = {"livre": len(resultat), "succes": 0, "erreur": [],"deja_presents" : 0}  # total / succes / erreur
             for i in range(len(resultat)):
                 if type(resultat[i]) != dict:                        # entrée qui n'est pas un objet
                     bilan["erreur"].append(i)
@@ -65,6 +65,7 @@ def import_livre(fichier):
                         donnees = resume_wikipedia(f"{prenom} {nom}")
                         if donnees is None or donnees.get("type") == "disambiguation":
                             bilan["erreur"].append(i)
+                            print(f"Ligne {i + 1} (auteur) : {auteur!r}")
                             continue
                         auteur_cree = creer_auteur_depuis_wikipedia(nom, prenom, donnees)
                         resultat[i]["auteur"] = auteur_cree.pk
@@ -72,6 +73,11 @@ def import_livre(fichier):
                     else:
                         bilan["erreur"].append(i)
                         continue
+
+                livre = Livre.objects.filter(titre__iexact=resultat[i].get("titre"), auteur_id=resultat[i]["auteur"]).exists()     # Si le livre déja présent : continue  
+                if livre:
+                    bilan["deja_presents"] += 1
+                    continue
 
                 form = LivreForm(resultat[i])
                 if form.is_valid():
