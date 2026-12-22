@@ -3,6 +3,7 @@ certifi==2026.11.20
 charset-normalizer==3.5.3
 Django==6.1.4
 django-simple-history==3.13.0
+gunicorn==27.0.1
 idna==3.22
 pillow==13.0.0
 python-dotenv==1.2.4
@@ -10,3 +11,4 @@ requests==2.34.2
 sqlparse==0.6.1
 tzdata==2026.6
 urllib3==2.8.1
+whitenoise==6.12.0
