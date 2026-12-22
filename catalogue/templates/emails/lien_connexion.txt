@@ -1,0 +1,11 @@
+Bonjour {{ username }},
+
+Vous venez de demander à vous connecter à votre compte Folio.
+Ouvrez ce lien pour finaliser la connexion :
+
+{{ lien }}
+
+Ce lien est valable 15 minutes et ne peut être utilisé qu'une seule fois.
+Si vous n'êtes pas à l'origine de cette demande, ignorez cet e-mail.
+
+L'équipe Folio

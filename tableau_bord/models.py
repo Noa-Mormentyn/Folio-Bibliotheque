@@ -23,7 +23,7 @@ class EmpruntQuerySet(models.QuerySet):
         debut = maintenant - timedelta(days=jours)
         fin = maintenant - timedelta(days=jours - alerte)
         return self.en_cours().filter(date_emprunt__gte=debut, date_emprunt__lte=fin)
-
+    
 
 class Emprunt(models.Model):
     livre = models.ForeignKey("catalogue.Livre", on_delete=models.CASCADE, related_name="emprunts")

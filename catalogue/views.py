@@ -9,6 +9,7 @@ from django.views.decorators.http import require_POST
 from django.contrib.auth.forms import UserCreationForm
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
+from django.template.loader import render_to_string
 
 from catalogue.models import Auteur, Livre,Reservation,LienConnexion,SecuriteUtilisateur
 from django.contrib import messages
@@ -50,12 +51,17 @@ class ConnexionView(LoginView):
         relative_url = reverse("catalogue:valider_lien", kwargs={"token": lien.token})
         absolute_url = self.request.build_absolute_uri(relative_url)
 
+        contexte = {"username": user.username, "lien": absolute_url}
+        texte = render_to_string("emails/lien_connexion.txt", contexte)
+        html = render_to_string("emails/lien_connexion.html", contexte)
+
         send_mail(
-            subject="Votre lien de connexion",
-            message=f"Cliquez sur ce lien pour vous connecter : {absolute_url}",
+            subject="Votre lien de connexion Folio",
+            message=texte,
             from_email=None,
             recipient_list=[user.email],
             fail_silently=False,
+            html_message=html,
         )
         return redirect("catalogue:verification_envoyee")
 
