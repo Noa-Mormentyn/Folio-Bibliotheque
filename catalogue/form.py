@@ -1,5 +1,5 @@
 from django import forms
-from .models import Livre, Auteur
+from .models import Livre, Auteur,Preferences
 from django.contrib.auth.models import User
 
 
@@ -49,3 +49,12 @@ class ProfilForm(forms.ModelForm):
         self.fields["email"].required = True
         for champ in self.fields.values():
             champ.widget.attrs["class"] = "form-control"
+
+class PreferencesForm(forms.ModelForm):
+    class Meta:
+        model = Preferences
+        fields = ["elements_par_page", "notifications_email"]
+        widgets = {
+            "elements_par_page": forms.Select(attrs={"class": "form-select"}),
+            "notifications_email": forms.CheckboxInput(attrs={"class": "form-check-input"}),
+        }

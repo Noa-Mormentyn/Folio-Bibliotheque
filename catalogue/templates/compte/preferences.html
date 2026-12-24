@@ -1,0 +1,30 @@
+{% extends "compte/base.html" %}
+
+{% block contenu_compte %}
+<form method="post">
+  {% csrf_token %}
+
+  <div class="mb-4">
+    <label for="{{ form.elements_par_page.id_for_label }}" class="form-label fw-semibold">
+      Livres par page
+    </label>
+    {{ form.elements_par_page }}
+    <div class="form-text">Nombre de livres affichés dans le catalogue.</div>
+    {% for erreur in form.elements_par_page.errors %}
+      <div class="text-danger small mt-1">{{ erreur }}</div>
+    {% endfor %}
+  </div>
+
+  <div class="form-check form-switch fs-6 mb-4">
+    {{ form.notifications_email }}
+    <label class="form-check-label" for="{{ form.notifications_email.id_for_label }}">
+      Recevoir les e-mails liés aux réservations
+    </label>
+    <div class="form-text">
+      Vous serez prévenu par e-mail quand un livre réservé est disponible.
+    </div>
+  </div>
+
+  <button type="submit" class="btn btn-primary">Enregistrer</button>
+</form>
+{% endblock %}

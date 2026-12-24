@@ -81,3 +81,27 @@ class LienConnexion(models.Model):
     def est_valide(self):
         expire = self.created_at + timedelta(minutes=15)
         return not self.utilise and timezone.now() < expire
+
+class Preferences(models.Model):
+    CHOIX_PAGE = [(10, "10 livres"), (20, "20 livres"), (50, "50 livres")]
+
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="preferences")
+    elements_par_page = models.PositiveSmallIntegerField(choices=CHOIX_PAGE, default=20)
+    notifications_email = models.BooleanField(default=True)
+
+    def __str__(self):
+        return f"Préférences de {self.user.username}"
+
+    @staticmethod
+    def pour(user):
+        """Renvoie les préférences de l'utilisateur, sans rien créer en base.
+
+        Un compte qui n'a jamais ouvert sa page de préférences n'a pas de ligne :
+        on renvoie alors une instance non sauvegardée avec les valeurs par défaut.
+        """
+        if not user.is_authenticated:
+            return Preferences()
+        try:
+            return user.preferences
+        except Preferences.DoesNotExist:
+            return Preferences(user=user)

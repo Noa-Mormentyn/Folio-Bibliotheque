@@ -11,10 +11,10 @@ from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
 
-from catalogue.models import Auteur, Livre,Reservation,LienConnexion,SecuriteUtilisateur
+from catalogue.models import Auteur, Livre,Reservation,LienConnexion,SecuriteUtilisateur,Preferences
 from django.contrib import messages
 from tableau_bord.models import Emprunt
-from .form import AuteurForm, ImportLivresForm, LivreForm
+from .form import AuteurForm, ImportLivresForm, LivreForm,PreferencesForm
 from .services import import_livre
 from django.utils import timezone
 
@@ -24,6 +24,7 @@ from django.contrib.auth.views import LoginView
 from .form import ProfilForm
 
 from django.core.mail import send_mail
+from django.core.paginator import Paginator
 
 TRIS_AUTEURS = {
     "nom": ["nom", "prenom"],
@@ -92,7 +93,7 @@ def menu_compte(section_active):
     return {
         "sections": [
             {"nom": "profil", "libelle": "Profil", "icone": "bi-person", "url": "catalogue:compte_profil"},
-            {"nom": "preference", "libelle": "Préférence", "icone": "bi-shield-lock", "url": "catalogue:compte_preferences"},
+            {"nom": "preferences", "libelle": "Préférences", "icone": "bi-sliders", "url": "catalogue:compte_preferences"},
             {"nom": "emprunts", "libelle": "Mes emprunts", "icone": "bi-bookmark", "url": "catalogue:compte_emprunts"},
             {"nom": "réservation", "libelle": "Mes réservations", "icone": "bi-bookmark", "url": "catalogue:compte_reservations"},
             {"nom": "securite", "libelle": "Sécurité", "icone": "bi-shield-lock", "url": "catalogue:compte_securite"},
@@ -180,11 +181,24 @@ def compte_securite(request):
     return render(request, "compte/securite.html", contexte)
 
 @login_required
-def compte_preference(request):
-    contexte = menu_compte("preference")
-    contexte["titre_section"] = "Mes préférence"
-    contexte["preference"] = Reservation.objects.filter(user=request.user).select_related("livre")
-    return render(request, "compte/preference.html", contexte)
+def compte_preferences(request):
+    preferences, _ = Preferences.objects.get_or_create(user=request.user)
+
+    if request.method == "POST":
+        form = PreferencesForm(request.POST, instance=preferences)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Préférences enregistrées.")
+            return redirect("catalogue:compte_preferences")
+    else:
+        form = PreferencesForm(instance=preferences)
+
+    contexte = menu_compte("preferences")
+    contexte.update({
+        "titre_section": "Préférences",
+        "form": form,
+    })
+    return render(request, "compte/preferences.html", contexte)
 
 def verification_envoyee(request):
     return render(request, "registration/verification_envoyee.html")
@@ -245,7 +259,10 @@ def liste_livres(request):
     livres = Livre.objects.select_related("auteur")
     if q:
         livres = livres.filter(Q(titre__icontains=q) | Q(auteur__nom__icontains=q))
-    return render(request, "catalogue/liste_livre.html", {"livres": livres, "q": q})
+
+    taille = Preferences.pour(request.user).elements_par_page
+    page = Paginator(livres, taille).get_page(request.GET.get("page"))
+    return render(request, "catalogue/liste_livre.html", {"livres": page, "q": q})
 
 
 def liste_disponible(request):
